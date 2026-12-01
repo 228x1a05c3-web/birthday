@@ -7,5 +7,6 @@
 4. Open http://localhost:4200
 
 Deploy (GitHub Pages):
-   ng build --base-href /YOUR-REPO-NAME/
-   upload everything inside  dist/pixel-birthday/browser  to the repo (root), enable Pages.
+   Push to the  main  branch to build and deploy automatically with GitHub Actions.
+   In the repository settings, set Pages > Build and deployment > Source to GitHub Actions.
+   The site will be available at https://228x1a05c3-web.github.io/birthday/.
