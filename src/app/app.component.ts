@@ -24,6 +24,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   showBottom = false;
   capText = '';
   hintOn = false;
+  ready = false;    // photo loaded, safe to start
+  started = false;  // user tapped the gate
 
   @ViewChild('main', { static: true }) mainRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('glow', { static: true }) glowRef!: ElementRef<HTMLCanvasElement>;
@@ -67,8 +69,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
       this.resize();
       const photo = new Image();
-      photo.onload = () => { this.img = photo; this.build(); this.start(); };       // starts right away
-      photo.onerror = () => { this.img = this.demoImage(); this.build(); this.start(); }; // heart if photo not found
+      // photo is ready -> show "Tap to open" (animation + music start after the tap)
+      photo.onload = () => { this.img = photo; this.build(); this.ui(() => (this.ready = true)); };
+      // heart if photo not found
+      photo.onerror = () => { this.img = this.demoImage(); this.build(); this.ui(() => (this.ready = true)); };
       photo.src = CONFIG.photo;
       this.raf = requestAnimationFrame((t) => this.frame(t));
     });
@@ -77,6 +81,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.alive = false; cancelAnimationFrame(this.raf);
     this.cleanups.forEach((c) => c()); this.aud.pause();
+  }
+
+  /** Called when the visitor taps the "Tap to open" screen. */
+  begin(): void {
+    if (!this.ready || this.started) return;
+    this.started = true;
+    this.zone.runOutsideAngular(() => this.start());
   }
 
   replay(e: Event): void { e.stopPropagation(); this.zone.runOutsideAngular(() => this.start()); }
@@ -107,8 +118,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const img = this.img; if (!img) return;
     const { W, H, DPR } = this;
     const iw = img.width, ih = img.height;
-const textTop = this.bottomRef.nativeElement.getBoundingClientRect().top * DPR;
-const boxTop = H * 0.07, boxBottom = Math.max(boxTop + H * 0.2, textTop - 10 * DPR), boxH = boxBottom - boxTop;
+    const textTop = this.bottomRef.nativeElement.getBoundingClientRect().top * DPR;
+    const boxTop = H * 0.07, boxBottom = Math.max(boxTop + H * 0.2, textTop - 10 * DPR), boxH = boxBottom - boxTop;
     const sc = Math.min((W * 0.92) / iw, boxH / ih);
     const dw = Math.floor(iw * sc), dh = Math.floor(ih * sc);
     const ox = Math.floor((W - dw) / 2), oy = Math.floor(boxBottom - dh);
@@ -147,7 +158,7 @@ const boxTop = H * 0.07, boxBottom = Math.max(boxTop + H * 0.2, textTop - 10 * D
     this.P = P;
   }
 
-  /* music: starts automatically; if the browser blocks sound it plays muted and unmutes on first touch */
+  /* music: called from a user tap, so the browser allows sound. Fallback kept just in case. */
   private playSong(): void {
     const aud = this.aud;
     aud.currentTime = CONFIG.songStart; aud.muted = false; aud.volume = 0;
@@ -182,6 +193,7 @@ const boxTop = H * 0.07, boxBottom = Math.max(boxTop + H * 0.2, textTop - 10 * D
     if (!this.alive) return;
     this.raf = requestAnimationFrame((t) => this.frame(t));
     const P = this.P; if (!P) return;
+    if (!this.started) return; // wait for the visitor's tap
     const { W, H, DPR, aud } = this;
     const t = (now - this.t0) / 1000, data = this.buf.data; data.fill(0);
     if (!aud.paused && aud.volume < 1) aud.volume = Math.min(1, aud.volume + 0.008);
@@ -226,6 +238,5 @@ const boxTop = H * 0.07, boxBottom = Math.max(boxTop + H * 0.2, textTop - 10 * D
       if (s.l > 0) { f.fillStyle = `hsla(${s.h},100%,65%,${s.l})`; f.fillRect(s.x, s.y, s.r, s.r * 1.6); }
     }
     this.sparks = this.sparks.filter((s) => s.l > 0 && s.y < H + 20);
-    
   }
 }

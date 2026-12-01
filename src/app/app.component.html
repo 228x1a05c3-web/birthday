@@ -2,7 +2,11 @@
 <canvas #glow class="glow"></canvas>
 <canvas #main></canvas>
 <canvas #fx class="fx"></canvas>
-
+ @if (!started) {
+  <div class="gate" (click)="begin()">
+    {{ ready ? '🎁 Tap to open your surprise' : 'Loading…' }}
+  </div>
+}
 <div class="top" [class.off]="showBottom">{{ config.topText }}</div>
 
 <div #bottom class="bottom" [class.show]="showBottom">
