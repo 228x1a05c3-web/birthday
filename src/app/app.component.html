@@ -1,0 +1,15 @@
+<canvas #under class="under"></canvas>
+<canvas #glow class="glow"></canvas>
+<canvas #main></canvas>
+<canvas #fx class="fx"></canvas>
+
+<div class="top" [class.off]="showBottom">{{ config.topText }}</div>
+
+<div #bottom class="bottom" [class.show]="showBottom">
+  <div class="t1">{{ config.heading }}</div>
+  <div class="t2">{{ config.name }}</div>
+  
+</div>
+
+<div class="hint" [class.on]="hintOn">🔊 Tap anywhere for music</div>
+<button class="replay" (click)="replay($event)" aria-label="Replay">↻</button>
