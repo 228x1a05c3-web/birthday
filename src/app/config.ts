@@ -8,6 +8,6 @@ export const CONFIG = {
   songStart: 0,                    // start the song from this second
   topText: 'Happy Birthday Zaheer Khan✨',
   heading: 'Stay Happy and Wealthy. Bottom of my heart i wish and pray that you always stays healthy ',
-  name: 'Pathan Zaheer Khan - its not a name its a brand❤️‍🔥' ,
+  name: 'Pathan Zaheer Khan - live like a "its not a name its a brand"',
  
 };
